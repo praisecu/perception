@@ -26,45 +26,27 @@ You already use perception systems every day. A phone app that scans a crooked p
 
 ::: {#fig-loop}
 ```{=html}
-<svg class="loop-figure" viewBox="0 0 640 250" role="img" aria-label="The perception and action loop: the world is measured by sensors, perception builds a representation, the robot decides and acts, and its motion changes the world it senses next.">
-  <defs>
-    <marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#cfb97d"/>
-    </marker>
-  </defs>
-  <g fill="none" stroke="#cfb97d" stroke-width="2" marker-end="url(#loop-arrow)">
-    <path d="M150 55 H232"/>
-    <path d="M370 55 H452"/>
-    <path d="M535 80 V168"/>
-    <path d="M452 195 H370"/>
-    <path d="M232 195 H150"/>
-    <path d="M85 168 V80"/>
-  </g>
-  <g class="loop-figure__box">
-    <rect x="20" y="30" width="130" height="50" rx="12"/>
-    <rect x="235" y="30" width="135" height="50" rx="12"/>
-    <rect x="455" y="30" width="165" height="50" rx="12" class="loop-figure__accent"/>
-    <rect x="455" y="170" width="165" height="50" rx="12"/>
-    <rect x="235" y="170" width="135" height="50" rx="12"/>
-    <rect x="20" y="170" width="130" height="50" rx="12"/>
-  </g>
-  <g class="loop-figure__label" text-anchor="middle">
-    <text x="85" y="60">World</text>
-    <text x="302" y="60">Sensors</text>
-    <text x="537" y="60">Perception</text>
-    <text x="537" y="200">Decision</text>
-    <text x="302" y="200">Actuation</text>
-    <text x="85" y="200">Motion</text>
-  </g>
-  <g class="loop-figure__note" text-anchor="middle">
-    <text x="191" y="45">light</text>
-    <text x="411" y="45">signals</text>
-    <text x="580" y="128">representation</text>
-    <text x="411" y="186">commands</text>
-    <text x="191" y="186">forces</text>
-    <text x="60" y="128">changes</text>
-  </g>
+<svg class="loop-figure loop-figure--slides" viewBox="0 0 514 234" role="img" aria-label="The autonomy loop: the robot senses the environment (perception), decides what to do (planning), and acts (control), which changes the environment it senses next.">
+  <g class="lf-item" style="--i:0"><rect x="174" y="7" width="165" height="55" rx="27.5" class="lf-pill"/><text x="256.5" y="42.5" class="lf-name">Environment</text></g>
+  <g class="lf-arrow" style="--i:1"><path d="M339 34 H421 V62" pathLength="1"/><polygon points="421,72 415,60 427,60"/></g>
+  <g class="lf-item" style="--i:2"><rect x="339" y="72" width="165" height="69" rx="34.5" class="lf-pill"/><text x="421.5" y="104.5" class="lf-name">Sense</text><text x="421.5" y="127.5" class="lf-sub">(Perception)</text></g>
+  <g class="lf-arrow" style="--i:3"><path d="M421 141 V191 H351" pathLength="1"/><polygon points="341,191 353,185 353,197"/></g>
+  <g class="lf-item" style="--i:4"><rect x="174" y="157" width="165" height="69" rx="34.5" class="lf-pill"/><text x="256.5" y="189.5" class="lf-name">Decide</text><text x="256.5" y="212.5" class="lf-sub">(Planning)</text></g>
+  <g class="lf-arrow" style="--i:5"><path d="M174 191 H91 V156" pathLength="1"/><polygon points="91,146 85,158 97,158"/></g>
+  <g class="lf-item" style="--i:6"><rect x="9" y="75" width="165" height="69" rx="34.5" class="lf-pill"/><text x="91.5" y="107.5" class="lf-name">Act</text><text x="91.5" y="130.5" class="lf-sub">(Control)</text></g>
+  <g class="lf-arrow" style="--i:7"><path d="M91 75 V34 H162" pathLength="1"/><polygon points="172,34 160,28 160,40"/></g>
 </svg>
+<script>
+(() => {
+  const fig = document.currentScript.previousElementSibling;
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  fig.classList.add("lf-anim");
+  const io = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) { fig.classList.add("is-in"); io.disconnect(); }
+  }, { threshold: 0.45 });
+  io.observe(fig);
+})();
+</script>
 ```
 
 Perception closes the loop between sensing and acting. What the robot does changes what it senses next.

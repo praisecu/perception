@@ -779,3 +779,22 @@ html[data-theme="dark"] .versus__facts b {
   .sim--pro .sim__group { grid-template-columns: 1fr; }
   .sim--pro .sim__controls > .btn { justify-self: stretch; }
 }
+
+/* Autonomy loop, in the style of the lecture slides */
+.loop-figure--slides { max-width: 600px; margin: 1rem auto; overflow: visible; }
+.lf-pill { fill: #e3d5a9; stroke: #8a6d1d; stroke-width: 1.5; }
+.lf-name { fill: #111; font: 700 24px Roboto, 'Nunito Sans', sans-serif; text-anchor: middle; }
+.lf-sub { fill: #111; font: 400 18px Roboto, 'Nunito Sans', sans-serif; text-anchor: middle; }
+.lf-arrow path { fill: none; stroke: currentColor; stroke-width: 3; }
+.lf-arrow polygon { fill: currentColor; }
+
+/* Plays once when the figure scrolls into view */
+.lf-anim .lf-item { opacity: 0; transform: translateY(8px); transform-box: fill-box; }
+.lf-anim .lf-arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.lf-anim .lf-arrow polygon { opacity: 0; }
+.lf-anim.is-in .lf-item { animation: lf-pop 0.45s ease-out both; animation-delay: calc(var(--i) * 0.35s); }
+.lf-anim.is-in .lf-arrow path { animation: lf-draw 0.35s ease-in-out both; animation-delay: calc(var(--i) * 0.35s); }
+.lf-anim.is-in .lf-arrow polygon { animation: lf-fade 0.25s ease-out both; animation-delay: calc(var(--i) * 0.35s + 0.3s); }
+@keyframes lf-pop { to { opacity: 1; transform: none; } }
+@keyframes lf-draw { to { stroke-dashoffset: 0; } }
+@keyframes lf-fade { to { opacity: var(--o, 1); } }
