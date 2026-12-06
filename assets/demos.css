@@ -938,3 +938,8 @@ html .card.exercise-editor .card-header .btn.btn-exercise-editor.btn-outline-dar
 .quarto-dark .sf-slab--r { fill: #55595f; } .quarto-dark .sf-slab--l { fill: #45484d; }
 .sf-anim .sf-tile { opacity: 0; transform: translateY(-26px); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.3,1.2); transition-delay: calc(var(--i) * 70ms); }
 .sf-anim.is-in .sf-tile { opacity: 1; transform: none; }
+.sf-pixel__tile { fill: none; stroke: #f5d76e; stroke-width: 3; stroke-linejoin: round; }
+.sf-pixel__site { fill: rgba(245,215,110,.55); stroke: #f5d76e; stroke-width: 2.5; stroke-linejoin: round; }
+.sf-pixel__drop { stroke: #f5d76e; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.sf-anim .sf-pixel { opacity: 0; transition: opacity .5s ease 1s; }
+.sf-anim.is-in .sf-pixel { opacity: 1; }

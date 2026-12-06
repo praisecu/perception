@@ -231,7 +231,7 @@ Each photosite measures only one color. The most common arrangement, the **Bayer
 <svg id="sensor-fig" class="sensor-figure" viewBox="0 0 800 300" role="img" aria-label="A Bayer color filter array of red, green and blue tiles sits above a grid of photosites. Each filter passes only its own color of light to the photosite below."></svg>
 ```
 
-A color sensor. A mosaic of red, green and blue filters sits over the photosites (left). Each filter passes only its own color, so each photosite records one color, and the recorded image is a sparse pattern for each channel (right).
+A color sensor. A mosaic of red, green and blue filters sits over the photosites (left). Each filter passes only its own color, so each photosite records one color. One pixel of the raw image is one filter tile and the photosite beneath it (outlined in gold). The recorded image is a sparse pattern for each channel (right).
 :::
 
 The camera reconstructs a full-color image by estimating the two missing colors at each pixel from its neighbors, a step called **demosaicing**. Explore a small patch of the render below.

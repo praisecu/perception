@@ -664,6 +664,18 @@
       mk("polygon", { points: P([Q(i, j + 1, Z), Q(i + 1, j + 1, Z), Q(i + 1, j + 1, Z - H), Q(i, j + 1, Z - H)]), fill: c[2] }, g);
       mk("polygon", { points: P([Q(i, j, Z), Q(i + 1, j, Z), Q(i + 1, j + 1, Z), Q(i, j + 1, Z)]), fill: c[0], class: "sf-top" }, g);
     });
+    // One pixel: one filter tile and the photosite under it
+    {
+      const [i, j] = [4, 2];
+      const px = mk("g", { class: "sf-pixel" }, left);
+      const corners = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
+      corners.forEach(([u, v]) => {
+        const a = Q(u, v, Z - H), b = Q(u, v, 0);
+        mk("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "sf-pixel__drop" }, px);
+      });
+      mk("polygon", { points: P(corners.map(([u, v]) => Q(u, v, 0))), class: "sf-pixel__site" }, px);
+      mk("polygon", { points: P(corners.map(([u, v]) => Q(u, v, Z))), class: "sf-pixel__tile" }, px);
+    }
     // Leader labels
     const lab = (from, to, text, anchor) => {
       mk("line", { x1: from[0], y1: from[1], x2: to[0], y2: to[1], class: "sf-lead" }, left);
@@ -673,13 +685,14 @@
     lab(Q(1.5, 0.5, Z), [290, 22], "Color filter array", "start");
     lab(Q(5.4, 4.5, 0), [366, 222], "Photosites", "start");
     lab(Q(0.2, 5.6, -T / 2), [40, 262], "Silicon sensor", "start");
+    lab(Q(5, 2.5, Z - H / 2), [372, 128], "One pixel", "start");
 
     // Right: what each filter lets through
     const right = mk("g", {}, svg);
     const rows = [[60, "Light"], [128, "Filter"], [170, "Photosite"], [258, "Recorded"]];
-    rows.forEach(([y, t]) => mk("text", { x: 508, y, class: "sf-row", "text-anchor": "end" }, right, t));
+    rows.forEach(([y, t]) => mk("text", { x: 528, y, class: "sf-row", "text-anchor": "end" }, right, t));
     ["R", "G", "B"].forEach((k, n) => {
-      const cx = 548 + n * 82, c = COL[k];
+      const cx = 570 + n * 82, c = COL[k];
       const xs = [cx - 14, cx, cx + 14], cols = [COL.R[0], COL.G[0], COL.B[0]];
       xs.forEach((x, m) => {
         const pass = ["R", "G", "B"][m] === k;
