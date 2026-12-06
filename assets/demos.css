@@ -847,3 +847,75 @@ html[data-theme="dark"] .versus__facts b {
 @media (max-width: 600px) { .opening__views { grid-template-columns: 1fr; } }
 .marr .sim__group { grid-template-columns: auto 1fr; }
 .marr__card h4, .marr__q { padding-right: 2rem; }
+
+/* ---------- Live code editor (quarto-live), modern card ---------- */
+.card.exercise-editor {
+  --ce-bg: #fbfaf6; --ce-head: #f3f0e6; --ce-line: rgba(0,0,0,.08); --ce-muted: #8a8577;
+  --ce-active: rgba(207,185,125,.12); --ce-gold: #cfb97d; --ce-gold-ink: #1a1a1a;
+  border: 1px solid var(--ce-line); border-radius: 14px; overflow: hidden;
+  background: var(--ce-bg);
+  box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px -12px rgba(0,0,0,.18);
+}
+.quarto-dark .card.exercise-editor {
+  --ce-bg: #16181c; --ce-head: #1d2026; --ce-line: rgba(255,255,255,.08); --ce-muted: #6f7680;
+  --ce-active: rgba(207,185,125,.07);
+  box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -14px rgba(0,0,0,.7);
+}
+.card.exercise-editor .card-header.exercise-editor-header {
+  background: var(--ce-head); border-bottom: 1px solid var(--ce-line);
+  padding: .55rem .75rem .55rem 1rem; align-items: center;
+}
+.card.exercise-editor .card-header > div:first-child > div:first-child {
+  display: inline-flex; align-items: center; gap: .55rem;
+  font: 600 .72rem/1 'Nunito Sans', sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ce-muted);
+}
+.card.exercise-editor .card-header > div:first-child > div:first-child::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ce-gold); box-shadow: 0 0 0 3px rgba(207,185,125,.2);
+}
+.card.exercise-editor .card-header .btn.btn-exercise-editor {
+  --bs-btn-padding-x: .75rem; --bs-btn-padding-y: .3rem; --bs-btn-font-size: .78rem;
+  border-radius: 999px; font-family: 'Nunito Sans', sans-serif; font-weight: 600;
+  transition: background-color .15s, color .15s, border-color .15s, transform .1s, box-shadow .15s;
+}
+.card.exercise-editor .card-header .btn.btn-exercise-editor:active { transform: translateY(1px); }
+.card.exercise-editor .card-header .btn.btn-outline-dark {
+  --bs-btn-color: var(--ce-muted); --bs-btn-border-color: transparent; --bs-btn-bg: transparent;
+  --bs-btn-hover-color: var(--bs-body-color); --bs-btn-hover-bg: var(--ce-line); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--bs-body-color); --bs-btn-active-bg: var(--ce-line); --bs-btn-active-border-color: transparent;
+}
+.card.exercise-editor .card-header .btn.btn-primary {
+  --bs-btn-color: var(--ce-gold-ink); --bs-btn-bg: var(--ce-gold); --bs-btn-border-color: var(--ce-gold);
+  --bs-btn-hover-color: var(--ce-gold-ink); --bs-btn-hover-bg: #dcc993; --bs-btn-hover-border-color: #dcc993;
+  --bs-btn-active-color: var(--ce-gold-ink); --bs-btn-active-bg: #bfa865; --bs-btn-active-border-color: #bfa865;
+  --bs-btn-disabled-color: var(--ce-gold-ink); --bs-btn-disabled-bg: var(--ce-gold); --bs-btn-disabled-border-color: var(--ce-gold);
+  padding-left: .65rem; padding-right: .9rem;
+  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 2px 8px -2px rgba(207,185,125,.55);
+}
+.card.exercise-editor .exercise-editor-eval-indicator { color: var(--ce-gold); }
+.card.exercise-editor .cm-editor { background: var(--ce-bg); font-size: .9rem; }
+.card.exercise-editor .cm-editor.cm-focused { outline: none; }
+.card.exercise-editor .cm-scroller {
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
+  line-height: 1.6; padding: .35rem 0;
+  scrollbar-width: thin; scrollbar-color: var(--ce-line) transparent;
+}
+.card.exercise-editor .cm-gutters {
+  background: var(--ce-bg); border-right: none; color: var(--ce-muted); opacity: .75;
+  padding-left: .4rem;
+}
+.card.exercise-editor .cm-lineNumbers .cm-gutterElement { padding: 0 .9rem 0 .5rem; font-size: .8rem; }
+.card.exercise-editor .cm-activeLine { background: var(--ce-active); box-shadow: inset 2px 0 0 var(--ce-gold); }
+.card.exercise-editor .cm-activeLineGutter { background: transparent; color: var(--ce-gold); }
+.card.exercise-editor .cm-foldGutter { display: none; }
+.card.exercise-editor .exercise-editor-body + * .cell-output,
+.card.exercise-editor ~ .exercise-cell-output { border-radius: 10px; }
+html .card.exercise-editor .card-header .btn.btn-exercise-editor.btn-primary {
+  background: var(--ce-gold); color: var(--ce-gold-ink); border-color: var(--ce-gold);
+}
+html .card.exercise-editor .card-header .btn.btn-exercise-editor.btn-primary:hover { background: #dcc993; border-color: #dcc993; }
+html .card.exercise-editor .card-header .btn.btn-exercise-editor.btn-outline-dark {
+  background: transparent; color: var(--ce-muted); border-color: transparent;
+}
+html .card.exercise-editor .card-header .btn.btn-exercise-editor.btn-outline-dark:hover { background: var(--ce-line); color: var(--bs-body-color); }
