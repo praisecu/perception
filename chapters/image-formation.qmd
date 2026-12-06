@@ -226,6 +226,14 @@ Even with no light at all, a sensor reports small random values. Photons also ar
 
 Each photosite measures only one color. The most common arrangement, the **Bayer pattern**, repeats a 2 × 2 tile of one red, two green and one blue filter. Green gets twice as many sites because human vision is most sensitive to green light, which sits in the middle of the visible spectrum and carries most of the detail we perceive. Square sites in a grid are not the only possible design, and manufacturers have tried others, but they pack efficiently and are the easiest to make.
 
+::: {#fig-sensor}
+```{=html}
+<svg id="sensor-fig" class="sensor-figure" viewBox="0 0 800 300" role="img" aria-label="A Bayer color filter array of red, green and blue tiles sits above a grid of photosites. Each filter passes only its own color of light to the photosite below."></svg>
+```
+
+A color sensor. A mosaic of red, green and blue filters sits over the photosites (left). Each filter passes only its own color, so each photosite records one color, and the recorded image is a sparse pattern for each channel (right).
+:::
+
 The camera reconstructs a full-color image by estimating the two missing colors at each pixel from its neighbors, a step called **demosaicing**. Explore a small patch of the render below.
 
 ```{=html}

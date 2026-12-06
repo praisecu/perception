@@ -626,8 +626,88 @@
     button.addEventListener("click", () => (running ? stop() : start()));
   }
 
+  /* ---------- Sensor stack: a Bayer color filter array over the photosites ---------- */
+  function sensorFigure() {
+    const svg = document.getElementById("sensor-fig");
+    if (!svg) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs, parent, text) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      if (text !== undefined) e.textContent = text;
+      parent.appendChild(e);
+      return e;
+    };
+    const P = (pts) => pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    const COL = { R: ["#e0574f", "#b13e37", "#8e302a"], G: ["#5cbf62", "#3f9446", "#317337"], B: ["#4a7fe0", "#3361b5", "#284c8f"] };
+    const colorAt = (i, j) => (i % 2 === 0 && j % 2 === 0 ? "R" : i % 2 === 1 && j % 2 === 1 ? "B" : "G");
+
+    // Isometric stack on the left
+    const N = 6, cw = 27, ch = 15.5, x0 = 200, y0 = 58;
+    const Q = (u, v, z) => [x0 + (u - v) * cw, y0 + (u + v) * ch - z];
+    const left = mk("g", {}, svg);
+    const T = 16;                                     // sensor slab thickness
+    mk("polygon", { points: P([Q(N, 0, 0), Q(N, N, 0), Q(N, N, -T), Q(N, 0, -T)]), class: "sf-slab sf-slab--r" }, left);
+    mk("polygon", { points: P([Q(0, N, 0), Q(N, N, 0), Q(N, N, -T), Q(0, N, -T)]), class: "sf-slab sf-slab--l" }, left);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const g = 0.06;
+      mk("polygon", { points: P([Q(i + g, j + g, 0), Q(i + 1 - g, j + g, 0), Q(i + 1 - g, j + 1 - g, 0), Q(i + g, j + 1 - g, 0)]), class: "sf-site" }, left);
+    }
+    const Z = 34, H = 9;                              // filter height above the sensor, filter thickness
+    const tiles = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (i + j < 7) tiles.push([i, j]);
+    tiles.sort((a, b) => a[0] + a[1] - (b[0] + b[1]));
+    tiles.forEach(([i, j], k) => {
+      const c = COL[colorAt(i, j)];
+      const g = mk("g", { class: "sf-tile", style: `--i:${i + j}` }, left);
+      mk("polygon", { points: P([Q(i + 1, j, Z), Q(i + 1, j + 1, Z), Q(i + 1, j + 1, Z - H), Q(i + 1, j, Z - H)]), fill: c[1] }, g);
+      mk("polygon", { points: P([Q(i, j + 1, Z), Q(i + 1, j + 1, Z), Q(i + 1, j + 1, Z - H), Q(i, j + 1, Z - H)]), fill: c[2] }, g);
+      mk("polygon", { points: P([Q(i, j, Z), Q(i + 1, j, Z), Q(i + 1, j + 1, Z), Q(i, j + 1, Z)]), fill: c[0], class: "sf-top" }, g);
+    });
+    // Leader labels
+    const lab = (from, to, text, anchor) => {
+      mk("line", { x1: from[0], y1: from[1], x2: to[0], y2: to[1], class: "sf-lead" }, left);
+      mk("circle", { cx: from[0], cy: from[1], r: 2.6, class: "sf-dot" }, left);
+      mk("text", { x: to[0] + (anchor === "end" ? -6 : 6), y: to[1] + 4, class: "sf-label", "text-anchor": anchor }, left, text);
+    };
+    lab(Q(1.5, 0.5, Z), [290, 22], "Color filter array", "start");
+    lab(Q(5.4, 4.5, 0), [366, 222], "Photosites", "start");
+    lab(Q(0.2, 5.6, -T / 2), [40, 262], "Silicon sensor", "start");
+
+    // Right: what each filter lets through
+    const right = mk("g", {}, svg);
+    const rows = [[60, "Light"], [128, "Filter"], [170, "Photosite"], [258, "Recorded"]];
+    rows.forEach(([y, t]) => mk("text", { x: 508, y, class: "sf-row", "text-anchor": "end" }, right, t));
+    ["R", "G", "B"].forEach((k, n) => {
+      const cx = 548 + n * 82, c = COL[k];
+      const xs = [cx - 14, cx, cx + 14], cols = [COL.R[0], COL.G[0], COL.B[0]];
+      xs.forEach((x, m) => {
+        const pass = ["R", "G", "B"][m] === k;
+        mk("line", { x1: x, y1: 34, x2: x, y2: pass ? 176 : 117, stroke: cols[m], class: "sf-ray" + (pass ? "" : " sf-ray--blocked") }, right);
+        if (pass) mk("polygon", { points: P([[x - 4, 170], [x + 4, 170], [x, 178]]), fill: cols[m] }, right);
+        else mk("path", { d: `M${x - 4},${110} l8,8 M${x + 4},${110} l-8,8`, stroke: cols[m], class: "sf-x" }, right);
+      });
+      mk("rect", { x: cx - 30, y: 120, width: 60, height: 13, rx: 2, fill: c[0] }, right);
+      mk("rect", { x: cx - 30, y: 136, width: 60, height: 46, rx: 2, class: "sf-well" }, right);
+      // Recorded 4x4 pattern
+      for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+        const on = colorAt(b, a) === k;
+        mk("rect", { x: cx - 28 + a * 14, y: 212 + b * 14, width: 13, height: 13, rx: 1.5, fill: on ? c[0] : "none", class: "sf-cell" }, right);
+      }
+    });
+
+    // Drop the filter tiles in once when the figure scrolls into view
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      svg.classList.add("sf-anim");
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { svg.classList.add("is-in"); io.disconnect(); }
+      }, { threshold: 0.4 });
+      io.observe(svg);
+    }
+  }
+
   function init() {
-    opening(); pinhole(); zoom(); pinholeSize(); depthOfField(); exposure(); bayer(); rolling(); chromatic(); channels();
+    opening(); pinhole(); zoom(); pinholeSize(); depthOfField(); exposure(); sensorFigure(); bayer(); rolling(); chromatic(); channels();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

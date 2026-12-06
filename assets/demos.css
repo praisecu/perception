@@ -919,3 +919,22 @@ html .card.exercise-editor .card-header .btn.btn-exercise-editor.btn-outline-dar
   background: transparent; color: var(--ce-muted); border-color: transparent;
 }
 html .card.exercise-editor .card-header .btn.btn-exercise-editor.btn-outline-dark:hover { background: var(--ce-line); color: var(--bs-body-color); }
+
+/* ---------- Sensor stack figure ---------- */
+.sensor-figure { width: 100%; height: auto; display: block; color: var(--bs-body-color); }
+.sf-slab--r { fill: #7d8187; } .sf-slab--l { fill: #63676d; }
+.sf-site { fill: #b9bcc1; stroke: #8f9399; stroke-width: .6; }
+.sf-top { stroke: rgba(255,255,255,.35); stroke-width: .6; }
+.sf-lead { stroke: currentColor; stroke-opacity: .45; stroke-width: 1; }
+.sf-dot { fill: currentColor; }
+.sf-label { fill: currentColor; font: 600 19px 'Nunito Sans', sans-serif; }
+.sf-row { fill: currentColor; fill-opacity: .6; font: 700 14px 'Nunito Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.sf-ray { stroke-width: 2.2; stroke-linecap: round; }
+.sf-ray--blocked { stroke-opacity: .75; }
+.sf-x { stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.sf-well { fill: #b9bcc1; stroke: #7d8187; }
+.sf-cell { stroke: currentColor; stroke-opacity: .3; stroke-width: .8; }
+.quarto-dark .sf-site, .quarto-dark .sf-well { fill: #8d9096; stroke: #5f6368; }
+.quarto-dark .sf-slab--r { fill: #55595f; } .quarto-dark .sf-slab--l { fill: #45484d; }
+.sf-anim .sf-tile { opacity: 0; transform: translateY(-26px); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.3,1.2); transition-delay: calc(var(--i) * 70ms); }
+.sf-anim.is-in .sf-tile { opacity: 1; transform: none; }
