@@ -654,6 +654,18 @@
       mk("polygon", { points: P([Q(i + g, j + g, 0), Q(i + 1 - g, j + g, 0), Q(i + 1 - g, j + 1 - g, 0), Q(i + g, j + 1 - g, 0)]), class: "sf-site" }, left);
     }
     const Z = 34, H = 9;                              // filter height above the sensor, filter thickness
+    const PIX = [2, 2];
+    // One color pixel: a 2 x 2 RGGB tile (one red, two green, one blue) and its four photosites
+    {
+      const [i, j] = PIX;
+      const px = mk("g", { class: "sf-pixel" }, left);
+      const corners = [[i, j], [i + 2, j], [i + 2, j + 2], [i, j + 2]];
+      corners.forEach(([u, v]) => {
+        const a = Q(u, v, Z - H), b = Q(u, v, 0);
+        mk("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "sf-pixel__drop" }, px);
+      });
+      mk("polygon", { points: P(corners.map(([u, v]) => Q(u, v, 0))), class: "sf-pixel__site" }, px);
+    }
     const tiles = [];
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (i + j < 7) tiles.push([i, j]);
     tiles.sort((a, b) => a[0] + a[1] - (b[0] + b[1]));
@@ -664,17 +676,10 @@
       mk("polygon", { points: P([Q(i, j + 1, Z), Q(i + 1, j + 1, Z), Q(i + 1, j + 1, Z - H), Q(i, j + 1, Z - H)]), fill: c[2] }, g);
       mk("polygon", { points: P([Q(i, j, Z), Q(i + 1, j, Z), Q(i + 1, j + 1, Z), Q(i, j + 1, Z)]), fill: c[0], class: "sf-top" }, g);
     });
-    // One pixel: one filter tile and the photosite under it
     {
-      const [i, j] = [4, 2];
+      const [i, j] = PIX;
       const px = mk("g", { class: "sf-pixel" }, left);
-      const corners = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
-      corners.forEach(([u, v]) => {
-        const a = Q(u, v, Z - H), b = Q(u, v, 0);
-        mk("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "sf-pixel__drop" }, px);
-      });
-      mk("polygon", { points: P(corners.map(([u, v]) => Q(u, v, 0))), class: "sf-pixel__site" }, px);
-      mk("polygon", { points: P(corners.map(([u, v]) => Q(u, v, Z))), class: "sf-pixel__tile" }, px);
+      mk("polygon", { points: P([Q(i, j, Z), Q(i + 2, j, Z), Q(i + 2, j + 2, Z), Q(i, j + 2, Z)]), class: "sf-pixel__tile" }, px);
     }
     // Leader labels
     const lab = (from, to, text, anchor) => {
@@ -685,7 +690,7 @@
     lab(Q(1.5, 0.5, Z), [290, 22], "Color filter array", "start");
     lab(Q(5.4, 4.5, 0), [366, 222], "Photosites", "start");
     lab(Q(0.2, 5.6, -T / 2), [40, 262], "Silicon sensor", "start");
-    lab(Q(5, 2.5, Z - H / 2), [372, 128], "One pixel", "start");
+    lab(Q(4, 3, Z - H / 2), [372, 96], "One color pixel", "start");
 
     // Right: what each filter lets through
     const right = mk("g", {}, svg);
