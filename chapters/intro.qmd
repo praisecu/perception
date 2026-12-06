@@ -103,6 +103,37 @@ There is an object in the picture below. Can you find it? Then press **Play moti
 ```
 **The same thing never looks the same twice.** Lighting, viewpoint, occlusion, motion blur, sensor noise, reflections and weather all change the measurement while the underlying object stays the same. A useful perception system must be invariant to the changes that do not matter and sensitive to the ones that do.
 
+**Seeing is inference.** An image does not come labeled with what caused it. The brightness of a patch is the product of how light the surface is and how much light falls on it, and one number cannot be split back into two. The brain settles the question by guessing, using what it knows about the world: shadows have soft edges, a surface is usually one color, light tends to come from above. Hermann von Helmholtz called this *unconscious inference* in 1867. The figure below shows the guess at work.
+
+```{=html}
+<div class="sim sim--pro" id="shadow-sim">
+  <svg class="sim__svg shadow-sim__svg" viewBox="0 0 600 360" role="img" aria-label="A checkerboard with a cylinder casting a shadow. Square A, a light square in the shadow, and square B, a dark square in the light, have the same pixel value."></svg>
+  <div class="sim__controls">
+    <label><span>Shadow strength</span><input type="range" name="s" min="0.3" max="1" step="0.05" value="0.5"><output></output></label>
+    <button type="button" class="btn btn-gold-outline btn-sm" data-action="isolate">Hide everything else</button>
+  </div>
+  <p class="sim__readout"></p>
+</div>
+```
+
+To you, square A looks light and square B looks dark. They have exactly the same pixel value: press **Hide everything else** to see them side by side. Your visual system subtracts the shadow and reports the paint; a camera reports only the light. Neither answer is wrong. A robot that must recognize a checkerboard needs the paint, and one that must set its exposure needs the light. Perception means estimating properties of the *world*, not of the image, and that always takes assumptions. (The illusion is Edward Adelson's checker-shadow illusion from 1995; this version was drawn for this book.)
+
+**Some views are coincidences.** One of the most useful assumptions is that the camera is not standing in a special place. If two lines meet in an image, they probably meet in the world; if an edge looks straight, it probably is. Only from a few precise viewpoints do unrelated things happen to line up. Such viewpoints are called **accidental views**, and the properties that survive almost every view, such as straightness, parallel lines and corners that meet, are called **nonaccidental properties**. Turn the block below, then press **Line it up**.
+
+```{=html}
+<div class="sim sim--pro" id="generic-sim">
+  <svg class="sim__svg" viewBox="0 0 600 300" role="img" aria-label="A block seen from an adjustable viewpoint, beside three 3D shapes that may or may not fit the image: a cube, a thin tile and a long bar."></svg>
+  <div class="sim__controls">
+    <label><span>Turn left or right</span><input type="range" name="yaw" min="-45" max="45" step="1" value="32"><output></output></label>
+    <label><span>Tilt up or down</span><input type="range" name="pitch" min="-45" max="45" step="1" value="22"><output></output></label>
+    <button type="button" class="btn btn-gold-outline btn-sm" data-action="align">Line it up</button>
+  </div>
+  <p class="sim__readout"></p>
+</div>
+```
+
+For a robot this cuts both ways. A moving camera almost never stays in an accidental view, which is another reason motion helps, as the camouflage example showed. But a drone flying straight at a window, or a robot arm looking straight down at a box, sits exactly in the accidental case and must expect the ambiguity.
+
 **There is too much data and too little time.** Cameras produce millions of measurements per frame, many times per second. A typical color pixel holds three 8-bit numbers, one each for red, green and blue, so 24 bits. Even a modest 640 × 480 camera produces about 7.4 million bits per frame, and a full-HD camera at 30 frames per second about 1.5 billion bits per second. Biological vision copes by being highly selective: the eye samples finely only at the center of gaze, and the brain processes only a small fraction of what reaches the retina in detail. Robots face the same constraint, sharpened by limits on power, weight and onboard computation.
 
 **Mistakes have consequences.** An error in a photo-tagging application is an inconvenience. An error in a robot's perception can mean a collision. Robot perception must work in real time, report how confident it is, and fail safely.
@@ -246,6 +277,25 @@ Computer vision is younger than most engineering disciplines, and it has been wo
 
 Each era kept what worked from the last. Geometry did not disappear when deep learning arrived; it became a source of structure, supervision and guarantees for learned systems.
 
+David Marr's most lasting idea is that any vision system, natural or artificial, can be understood at three separate levels. The **computational** level asks what problem the system solves and why. The **algorithmic** level asks how: what it represents and the steps it takes. The **implementation** level asks what physical machinery runs it. A system can fail at any one level, and the levels can be designed and tested separately. Choose an example below.
+
+```{=html}
+<div class="sim sim--pro marr" id="marr-sim">
+  <div class="sim__group"><span>Example</span><span class="sim__seg">
+    <button type="button" class="btn btn-gold-outline btn-sm" data-ex="drone">Gap-finding drone</button>
+    <button type="button" class="btn btn-gold-outline btn-sm" data-ex="face">Face unlock</button>
+    <button type="button" class="btn btn-gold-outline btn-sm" data-ex="bee">Honeybee landing</button>
+  </span></div>
+  <div class="marr__cards">
+    <div class="marr__card"><span class="marr__n">1</span><h4>Computational</h4><span class="marr__q">What problem, and why?</span><p></p></div>
+    <div class="marr__card"><span class="marr__n">2</span><h4>Algorithmic</h4><span class="marr__q">How is it solved?</span><p></p></div>
+    <div class="marr__card"><span class="marr__n">3</span><h4>Implementation</h4><span class="marr__q">What runs it?</span><p></p></div>
+  </div>
+</div>
+```
+
+Robot perception lives at all three levels at once. A beautiful algorithm is useless if it cannot run on the robot's battery, and fast hardware is wasted on the wrong problem.
+
 ## Perception in the era of AI
 
 Perception is changing faster now than at any point in its history. Models trained on very large datasets can segment almost any object, estimate depth from a single image, describe a scene in language and answer questions about it. Vision-language models allow robots to take instructions in plain words. These advances have moved tasks that were research problems a few years ago into everyday tools.
@@ -282,3 +332,5 @@ The chapters build on each other, starting from how images are formed and repres
 ## Before you continue
 Look around the room you are in and pick one object. List everything you would need to know about it to pick it up with a robot arm: where it is, how big it is, what it is made of, how it might move. Then ask which of those a single photograph could tell you, and which it could not. Keep the list. Much of this book is about filling in the gaps.
 :::
+
+<script src="../demos/intro.js"></script>

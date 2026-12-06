@@ -47,6 +47,88 @@
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
 
+  /* ---------- 0. From a bare sensor to a pinhole ---------- */
+  async function opening() {
+    const root = document.getElementById("opening-sim");
+    if (!root) return;
+    const svg = $(root, "svg");
+    const canvas = $(root, "canvas");
+    const ctx = canvas.getContext("2d");
+    const readout = $(root, ".sim__readout");
+    const ns = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs, parent = svg) => {
+      const e = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      parent.appendChild(e);
+      return e;
+    };
+    const SX = 34, BX = 180, CX = 326, MID = 130, TOP = 20, BOT = 240;   // scene, barrier, sensor
+    const points = [[60, "#d9534f"], [130, "#3f9b5b"], [200, "#3b7dd8"]];
+    const g = mk("g", {});
+
+    let img = null, avg = "rgb(128,128,128)";
+    try { img = await loadImage(MEDIA + "pinhole.jpg"); } catch { /* the diagram still works */ }
+    canvas.width = 480; canvas.height = 320;
+    if (img) {
+      const t = document.createElement("canvas"); t.width = t.height = 1;
+      const tc = t.getContext("2d"); tc.drawImage(img, 0, 0, 1, 1);
+      const [r, gg, b] = tc.getImageData(0, 0, 1, 1).data;
+      avg = `rgb(${r},${gg},${b})`;
+    }
+
+    const W = slider(root, "w", draw, (v) => (v >= 100 ? "no barrier" : v + "%"));
+    function draw() {
+      g.innerHTML = "";
+      const frac = W.value() / 100;
+      const open = frac >= 1;
+      const half = open ? 200 : Math.max(1, frac * (BOT - TOP) / 2);
+      const o1 = MID - half, o2 = MID + half;
+      const toSensor = (py, oy) => py + ((oy - py) * (CX - SX)) / (BX - SX);
+
+      // Light from each scene point through the opening
+      for (const [py, color] of points) {
+        let a = toSensor(py, o1), b = toSensor(py, o2);
+        a = Math.max(TOP, Math.min(BOT, a)); b = Math.max(TOP, Math.min(BOT, b));
+        const ya = open ? TOP : a, yb = open ? BOT : b;
+        mk("polygon", { points: `${SX},${py} ${CX},${ya} ${CX},${yb}`, fill: color, "fill-opacity": 0.16 }, g);
+        mk("line", { x1: CX + 6, y1: ya, x2: CX + 6, y2: yb, stroke: color, "stroke-width": 5, "stroke-opacity": 0.85, "stroke-linecap": "round" }, g);
+        mk("circle", { cx: SX, cy: py, r: 7, fill: color }, g);
+      }
+      // Barrier and sensor
+      if (!open) {
+        mk("line", { x1: BX, y1: TOP - 8, x2: BX, y2: o1, class: "op-wall" }, g);
+        mk("line", { x1: BX, y1: o2, x2: BX, y2: BOT + 8, class: "op-wall" }, g);
+      }
+      mk("line", { x1: CX, y1: TOP, x2: CX, y2: BOT, class: "op-sensor" }, g);
+      const label = (x, y, t) => { const e = mk("text", { x, y, class: "op-cap" }, g); e.textContent = t; };
+      label(SX, 254, "Scene");
+      label(BX, 254, open ? "No barrier" : "Barrier");
+      label(CX, 254, "Sensor");
+
+      // The sensor image: flipped scene, blurred by the patch each point lights
+      if (img) {
+        const patch = Math.min(1, (2 * half) / (BOT - TOP));
+        ctx.save();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (open) {
+          ctx.fillStyle = avg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          const sigma = (patch * canvas.height) / 5;
+          ctx.filter = `blur(${sigma.toFixed(1)}px)`;
+          ctx.translate(canvas.width, canvas.height); ctx.rotate(Math.PI);
+          const pad = sigma * 3;
+          ctx.drawImage(img, -pad, -pad, canvas.width + 2 * pad, canvas.height + 2 * pad);
+        }
+        ctx.restore();
+        const lightRel = open ? 100 : frac * 100;
+        readout.innerHTML = open
+          ? "Every sensor point sees the whole scene. The result is one average color: <b>no picture at all</b>."
+          : `Each scene point lights <b>${(patch * 100).toFixed(0)}%</b> of the sensor's height. Light collected: <b>${lightRel.toFixed(0)}%</b> of the open sensor's.`;
+      }
+    }
+    W.init();
+  }
+
   /* ---------- 1. Pinhole projection ---------- */
   function pinhole() {
     const root = document.getElementById("pinhole-sim");
@@ -545,7 +627,7 @@
   }
 
   function init() {
-    pinhole(); zoom(); pinholeSize(); depthOfField(); exposure(); bayer(); rolling(); chromatic(); channels();
+    opening(); pinhole(); zoom(); pinholeSize(); depthOfField(); exposure(); bayer(); rolling(); chromatic(); channels();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

@@ -41,6 +41,25 @@ The price of this density is that a camera does not measure geometry directly. D
 
 ## The pinhole camera
 
+Why not simply hold a bare sensor up to the world? Every point on the sensor would receive light from every point in the scene, so each reading would be an average of the whole view: a uniform glow, not a picture. A camera needs something that lets each sensor point receive light from only one direction. The simplest way to do that is a barrier with a small opening. Narrow the opening below and watch a picture appear.
+
+```{=html}
+<div class="sim sim--pro" id="opening-sim">
+  <div class="opening__views">
+    <figure><svg viewBox="0 0 360 260" role="img" aria-label="Three colored scene points send light through an opening in a barrier onto a sensor. Each point lights a patch of the sensor whose size equals twice the opening."></svg><figcaption>Side view</figcaption></figure>
+    <figure><canvas></canvas><figcaption>What the sensor records</figcaption></figure>
+  </div>
+  <div class="sim__controls">
+    <label><span>Opening</span><input type="range" name="w" min="1" max="100" step="1" value="100"><output></output></label>
+  </div>
+  <p class="sim__readout"></p>
+</div>
+```
+
+With no barrier, the three colored points light the whole sensor and their light mixes into one color. As the opening shrinks, each point lights a smaller patch, the patches stop overlapping, and an upside-down image appears. The price is light: the smaller the opening, the dimmer the image.
+
+You can see this without any equipment. A dark room with one small window is a pinhole camera: on a sunny day, the wall opposite the window shows a faint, upside-down image of the scene outside, and narrowing the curtains to a slit makes it sharper. This **camera obscura** ("dark room" in Latin) was described by the Chinese philosopher Mozi in the 5th century BCE and studied by Ibn al-Haytham around 1000 CE. Every camera since is a refinement of it.
+
 The simplest camera is a dark box with a tiny hole in one side. Light from each point in the scene passes through the hole in a straight line and lands at exactly one point on the back wall. The result is a sharp, upside-down image.
 
 Let a point in the scene be at height $H$ above the optical axis and distance $Z$ in front of the pinhole, and let the back wall be at distance $f$, the **focal length**. Similar triangles give the height of its image:
