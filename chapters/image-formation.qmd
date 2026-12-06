@@ -58,7 +58,7 @@ $$
 This is **perspective projection**, and the division by $Z$ is its most important feature. Distant objects appear smaller, parallel lines meet at vanishing points, and, crucially, depth is lost.
 
 ```{=html}
-<div class="sim sim--pinhole" id="pinhole-sim">
+<div class="sim sim--pro sim--pinhole" id="pinhole-sim">
   <svg class="sim__svg" viewBox="0 0 720 330" role="img" aria-label="A pinhole camera: an object on the left, rays through a pinhole, and an inverted image on the right"></svg>
   <div class="pin-controls">
     <label><span>Object distance <i>Z</i></span><input type="range" name="Z" min="2" max="12" step="0.1" value="6"><output></output></label>
@@ -91,10 +91,10 @@ $$
 A short focal length gives a wide view with small-looking objects. A long focal length narrows the view and magnifies. The scene below was rendered with a 50 mm lens. Increase the focal length to zoom in.
 
 ```{=html}
-<div class="sim" id="fov-sim">
+<div class="sim sim--pro" id="fov-sim">
   <canvas class="sim__canvas"></canvas>
   <div class="sim__controls">
-    <label>Focal length <input type="range" name="f" min="50" max="200" step="1" value="50"><output></output></label>
+    <label><span>Focal length</span><input type="range" name="f" min="50" max="200" step="1" value="50"><output></output></label>
   </div>
   <p class="sim__readout"></p>
 </div>
@@ -109,10 +109,10 @@ Focal length and distance also change how a subject looks. Fill the frame with a
 A real pinhole faces a hard trade-off. A tiny hole gives a sharp image but lets in very little light. A larger hole lets in more light, but each scene point now spreads over a disc on the sensor, and the image blurs. (Make the hole too small and diffraction blurs the image again.)
 
 ```{=html}
-<div class="sim" id="aperture-sim">
+<div class="sim sim--pro" id="aperture-sim">
   <canvas class="sim__canvas sim__canvas--chart"></canvas>
   <div class="sim__controls">
-    <label>Pinhole diameter <input type="range" name="d" min="0.2" max="3" step="0.1" value="1"><output></output></label>
+    <label><span>Pinhole diameter</span><input type="range" name="d" min="0.2" max="3" step="0.1" value="1"><output></output></label>
   </div>
   <p class="sim__readout"></p>
 </div>
@@ -143,15 +143,15 @@ Sensor size matters too. For the same framing, a small sensor needs a shorter fo
 The scene below was rendered in Blender with a physically based 50 mm camera. Three drones stand 0.6 m, 1.5 m and 4 m away. Choose where to focus, then open and close the aperture.
 
 ```{=html}
-<div class="sim" id="dof-sim">
+<div class="sim sim--pro" id="dof-sim">
   <img class="sim__image" src="media/image-formation/dof_mid_f5.6.jpg" alt="Three drones at different distances on a table, rendered with camera depth of field">
   <div class="sim__controls">
-    <span class="sim__group">Focus on
-      <button type="button" class="btn btn-gold-outline btn-sm" data-focus="near">Near drone</button>
+    <div class="sim__group"><span>Focus on</span>
+      <span class="sim__seg"><button type="button" class="btn btn-gold-outline btn-sm" data-focus="near">Near drone</button>
       <button type="button" class="btn btn-gold-outline btn-sm is-on" data-focus="mid">Middle drone</button>
-      <button type="button" class="btn btn-gold-outline btn-sm" data-focus="far">Far drone</button>
-    </span>
-    <label>Aperture <input type="range" name="n" min="0" max="4" step="1" value="2"><output></output></label>
+      <button type="button" class="btn btn-gold-outline btn-sm" data-focus="far">Far drone</button></span>
+    </div>
+    <label><span>Aperture</span><input type="range" name="n" min="0" max="4" step="1" value="2"><output></output></label>
   </div>
 </div>
 ```
@@ -169,12 +169,12 @@ How bright an image looks depends on three settings, often called the **exposure
 Each of these doubles or halves the light per stop, so different combinations can give the same overall brightness with very different side effects. Try it below. Here the camera is panning sideways, as on a moving robot, so long shutter times show motion blur.
 
 ```{=html}
-<div class="sim" id="exposure-sim">
+<div class="sim sim--pro" id="exposure-sim">
   <canvas class="sim__canvas"></canvas>
   <div class="sim__controls">
-    <label>Shutter <input type="range" name="t" min="0" max="7" step="1" value="3"><output></output></label>
-    <label>Aperture <input type="range" name="a" min="0" max="7" step="1" value="3"><output></output></label>
-    <label>Sensitivity <input type="range" name="iso" min="0" max="7" step="1" value="0"><output></output></label>
+    <label><span>Shutter</span><input type="range" name="t" min="0" max="7" step="1" value="3"><output></output></label>
+    <label><span>Aperture</span><input type="range" name="a" min="0" max="7" step="1" value="3"><output></output></label>
+    <label><span>Sensitivity</span><input type="range" name="iso" min="0" max="7" step="1" value="0"><output></output></label>
   </div>
   <p class="sim__readout"></p>
 </div>
@@ -210,13 +210,13 @@ Each photosite measures only one color. The most common arrangement, the **Bayer
 The camera reconstructs a full-color image by estimating the two missing colors at each pixel from its neighbors, a step called **demosaicing**. Explore a small patch of the render below.
 
 ```{=html}
-<div class="sim" id="bayer-sim">
+<div class="sim sim--pro" id="bayer-sim">
   <canvas class="sim__canvas sim__canvas--pixels"></canvas>
   <div class="sim__controls">
-    <button type="button" class="btn btn-gold-outline btn-sm" data-mode="gray">Raw sensor values</button>
+    <div class="sim__group"><span>Show</span><span class="sim__seg"><button type="button" class="btn btn-gold-outline btn-sm" data-mode="gray">Raw sensor values</button>
     <button type="button" class="btn btn-gold-outline btn-sm" data-mode="raw">With the color filters</button>
     <button type="button" class="btn btn-gold-outline btn-sm" data-mode="demosaic">Demosaiced</button>
-    <button type="button" class="btn btn-gold-outline btn-sm" data-mode="full">True color</button>
+    <button type="button" class="btn btn-gold-outline btn-sm" data-mode="full">True color</button></span></div>
   </div>
 </div>
 ```
@@ -271,14 +271,14 @@ Many low-cost sensors do not capture the whole frame at once. A **rolling shutte
 For a still scene the difference is invisible. For a spinning propeller, or a camera on a vibrating drone, it is dramatic. On the left is the propeller as it really moves (slowed down 30 times); on the right is what a camera captures. Speed it up, then switch on the global shutter.
 
 ```{=html}
-<div class="sim" id="rolling-sim">
+<div class="sim sim--pro" id="rolling-sim">
   <div class="sim__pair">
     <figure><canvas></canvas><figcaption>The propeller</figcaption></figure>
     <figure><canvas></canvas><figcaption>What the camera records</figcaption></figure>
   </div>
   <div class="sim__controls">
-    <label>Propeller speed <input type="range" name="rps" min="0" max="60" step="1" value="20"><output></output></label>
-    <label>Row readout time <input type="range" name="readout" min="1" max="33" step="1" value="20"><output></output></label>
+    <label><span>Propeller speed</span><input type="range" name="rps" min="0" max="60" step="1" value="20"><output></output></label>
+    <label><span>Row readout time</span><input type="range" name="readout" min="1" max="33" step="1" value="20"><output></output></label>
     <button type="button" class="btn btn-gold-outline btn-sm" data-action="global">Global shutter: off</button>
   </div>
 </div>
@@ -294,10 +294,10 @@ Real lenses are not ideal. Two imperfections matter often:
 - **Chromatic aberration.** Glass bends different wavelengths by different amounts, so a lens cannot focus red, green and blue at exactly the same place. Edges, especially near the image corners, show colored fringes.
 
 ```{=html}
-<div class="sim" id="chroma-sim">
+<div class="sim sim--pro" id="chroma-sim">
   <canvas class="sim__canvas"></canvas>
   <div class="sim__controls">
-    <label>Aberration strength <input type="range" name="k" min="0" max="2" step="0.1" value="0.8"><output></output></label>
+    <label><span>Aberration strength</span><input type="range" name="k" min="0" max="2" step="0.1" value="0.8"><output></output></label>
   </div>
 </div>
 ```
@@ -307,7 +307,7 @@ Real lenses are not ideal. Two imperfections matter often:
 After all of this, what reaches the robot's software is an array of numbers. A grayscale image of height $H$ and width $W$ is a matrix $I \in \{0, \dots, 255\}^{H \times W}$. A color image stacks three such matrices, one per channel. Turn on your camera to see your own image split into its red, green and blue channels. Hold up something brightly colored and watch which channel lights up.
 
 ```{=html}
-<div class="sim" id="channels-demo">
+<div class="sim sim--pro" id="channels-demo">
   <video playsinline muted hidden></video>
   <div class="sim__trio">
     <figure><canvas></canvas><figcaption>Red</figcaption></figure>

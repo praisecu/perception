@@ -712,3 +712,70 @@ html[data-theme="dark"] .versus__facts b {
   .pin-readout { flex-direction: column; align-items: flex-start; }
   .pin-readout__v { text-align: left; }
 }
+
+/* Shared figure style (Chapter 2): same look as the pinhole figure */
+.sim--pro { padding: 1.25rem 1.25rem 1rem; }
+.sim--pro .sim__controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  margin: 1.1rem 0.25rem 0;
+}
+.sim--pro .sim__controls > label {
+  display: grid;
+  grid-template-columns: 10rem 1fr 4.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.sim--pro .sim__controls > label > span,
+.sim--pro .sim__group > span:first-child { opacity: 0.8; font-size: 0.88rem; }
+.sim--pro .sim__controls input[type="range"] { width: 100%; accent-color: #b89b4a; }
+.sim--pro .sim__controls output { min-width: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sim--pro .sim__group {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sim--pro .sim__seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sim--pro .btn {
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(184, 155, 74, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.sim--pro .btn:hover { background: rgba(207, 185, 125, 0.18); border-color: #b89b4a; color: inherit; }
+.sim--pro .btn.is-on,
+.sim--pro .btn-primary { background: #b89b4a; border-color: #b89b4a; color: #1d1e00; }
+.sim--pro .btn.is-on:hover,
+.sim--pro .btn-primary:hover { background: #cfb97d; border-color: #cfb97d; color: #1d1e00; }
+.sim--pro .sim__controls > .btn { justify-self: end; margin-top: 0.2rem; }
+.sim--pro .sim__readout {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem 0;
+  border-top: 1px solid rgba(207, 185, 125, 0.32);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.sim--pro .sim__readout b { font-size: 1.05rem; }
+.sim--pro .sim__pair figcaption,
+.sim--pro .sim__trio figcaption {
+  margin-top: 0.45rem;
+  font: 700 0.7rem 'Nunito Sans', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+@media (max-width: 600px) {
+  .sim--pro .sim__controls > label { grid-template-columns: 1fr 4rem; }
+  .sim--pro .sim__controls > label > span { grid-column: 1 / -1; }
+  .sim--pro .sim__group { grid-template-columns: 1fr; }
+  .sim--pro .sim__controls > .btn { justify-self: stretch; }
+}
