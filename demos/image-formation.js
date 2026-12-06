@@ -52,63 +52,125 @@
     const root = document.getElementById("pinhole-sim");
     if (!root) return;
     const svg = $(root, "svg");
-    const readout = $(root, ".sim__readout");
     const ns = "http://www.w3.org/2000/svg";
-    const g = document.createElementNS(ns, "g");
-    svg.appendChild(g);
 
-    const cx = 360, cy = 150;           // pinhole position
-    const pxPerM = 30, pxPerMM = 3.0;   // drawing scales
+    const cx = 336, cy = 150, half = 112;  // pinhole position, half-height of the camera box
+    const pxPerM = 24, pxPerMM = 3.1;      // drawing scales
 
     const Z = slider(root, "Z", draw, (v) => v.toFixed(1) + " m");
     const H = slider(root, "H", draw, (v) => v.toFixed(1) + " m");
     const F = slider(root, "f", draw, (v) => v + " mm");
 
-    function line(x1, y1, x2, y2, cls) {
-      const l = document.createElementNS(ns, "line");
-      Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => l.setAttribute(k, v));
-      l.setAttribute("class", cls);
-      g.appendChild(l);
+    function el(tag, attrs, parent, text) {
+      const e = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      if (text !== undefined) e.textContent = text;
+      parent.appendChild(e);
+      return e;
     }
+    const line = (p, x1, y1, x2, y2, cls) => el("line", { x1, y1, x2, y2, class: cls }, p);
+    const poly = (p, pts, cls) => el("polygon", { points: pts.map((q) => q.join(",")).join(" "), class: cls }, p);
+    const text = (p, x, y, t, cls, anchor = "middle") =>
+      el("text", { x, y, class: cls, "text-anchor": anchor }, p, t);
+
+    // Arrow from (x, y0) to (x, y1) with a solid head at y1.
+    function arrow(p, x, y0, y1, cls) {
+      const d = Math.sign(y1 - y0) || -1, len = Math.abs(y1 - y0), hd = Math.min(11, len * 0.5);
+      line(p, x, y0, x, y1 - d * hd * 0.6, cls);
+      poly(p, [[x, y1], [x - 6, y1 - d * hd], [x + 6, y1 - d * hd]], cls + "-head");
+    }
+    // Engineering-style dimension line with end ticks and arrowheads.
+    function dimH(p, x1, x2, y, label) {
+      line(p, x1, y - 7, x1, y + 7, "pin-dim");
+      line(p, x2, y - 7, x2, y + 7, "pin-dim");
+      line(p, x1, y, x2, y, "pin-dim");
+      if (x2 - x1 > 18) {
+        poly(p, [[x1, y], [x1 + 7, y - 3.5], [x1 + 7, y + 3.5]], "pin-dim-head");
+        poly(p, [[x2, y], [x2 - 7, y - 3.5], [x2 - 7, y + 3.5]], "pin-dim-head");
+      }
+      const t = text(p, (x1 + x2) / 2, y + 20, "", "pin-math");
+      label(t);
+    }
+    function dimV(p, x, y1, y2, sym, side) {
+      const a = Math.min(y1, y2), b = Math.max(y1, y2);
+      line(p, x - 5, a, x + 5, a, "pin-dim");
+      line(p, x - 5, b, x + 5, b, "pin-dim");
+      line(p, x, a, x, b, "pin-dim");
+      text(p, x + side * 10, (a + b) / 2 + 5, sym, "pin-math", side < 0 ? "end" : "start");
+    }
+    const mathLabel = (sym, val) => (t) => {
+      el("tspan", { "font-style": "italic" }, t, sym);
+      el("tspan", {}, t, " = " + val);
+    };
+
+    // Static defs: a clip path for everything inside the camera.
+    const defs = el("defs", {}, svg);
+    const clip = el("clipPath", { id: "pin-clip" }, defs);
+    const clipRect = el("rect", {}, clip);
+    const g = el("g", {}, svg);
+
+    const eq = $(root, ".pin-readout__eq");
+    const val = $(root, ".pin-readout__v b");
+    const note = $(root, ".pin-readout__v small");
 
     function draw() {
       g.innerHTML = "";
       const z = Z.value(), h = H.value(), f = F.value();
-      const ox = cx - z * pxPerM;
-      const oh = h * pxPerM;
+      const ox = cx - z * pxPerM, oh = h * pxPerM;
       const ix = cx + f * pxPerMM;
-      // image height in drawing units from similar triangles
       const ih = (oh * (ix - cx)) / (cx - ox);
+      const top = cy - half, bot = cy + half;
+      Object.entries({ x: cx, y: top, width: ix - cx, height: 2 * half }).forEach(([k, v]) => clipRect.setAttribute(k, v));
 
-      line(ox, cy, ix + 30, cy, "sim__axis");
-      line(ox, cy, ox, cy - oh, "sim__object");
-      line(ox, cy - oh, ix, cy + ih, "sim__ray");
-      line(ox, cy, ix, cy, "sim__ray sim__ray--faint");
-      line(ix, cy - 110, ix, cy + 110, "sim__plane");
-      line(ix, cy, ix, cy + ih, "sim__projected");
-      line(cx, cy - 120, cx, cy - 4, "sim__barrier");
-      line(cx, cy + 4, cx, cy + 120, "sim__barrier");
+      // Camera body
+      el("rect", { x: cx, y: top, width: ix - cx, height: 2 * half, rx: 6, class: "pin-body" }, g);
 
-      const label = (x, y, text) => {
-        const t = document.createElementNS(ns, "text");
-        t.setAttribute("x", x); t.setAttribute("y", y);
-        t.setAttribute("class", "sim__label"); t.textContent = text;
-        g.appendChild(t);
-      };
-      label(ox, cy - oh - 10, "Object");
-      label(cx, cy - 128, "Pinhole");
-      label(ix, cy + 132, "Image plane");
-      label((ox + cx) / 2, cy + 22, "Z");
-      label((cx + ix) / 2, cy - 10, "f");
+      // Optical axis
+      line(g, ox - 20, cy, ix + 24, cy, "pin-axis");
+
+      // Similar triangles
+      poly(g, [[ox, cy], [ox, cy - oh], [cx, cy]], "pin-tri pin-tri--obj");
+      const inside = el("g", { "clip-path": "url(#pin-clip)" }, g);
+      poly(inside, [[cx, cy], [ix, cy], [ix, cy + ih]], "pin-tri pin-tri--img");
+
+      // Chief ray from the top of the object through the pinhole
+      line(g, ox, cy - oh, cx, cy, "pin-ray");
+      line(inside, cx, cy, ix, cy + ih, "pin-ray");
+
+      // Front wall with the pinhole, and the image plane
+      line(g, cx, top - 6, cx, cy - 4, "pin-wall");
+      line(g, cx, cy + 4, cx, bot + 6, "pin-wall");
+      line(g, ix, top, ix, bot, "pin-plane");
+      el("circle", { cx, cy, r: 2.6, class: "pin-hole" }, g);
+
+      // Object and its inverted image
+      arrow(g, ox, cy, cy - oh, "pin-obj");
+      const clipped = ih > half - 2;
+      arrow(inside, ix, cy, cy + Math.min(ih, half - 2), "pin-img");
+
+      // Captions
+      text(g, ox, cy - oh - 14, "Object", "pin-cap");
+      text(g, cx, top - 14, "Pinhole", "pin-cap");
+      text(g, ix, top - 14, "Image plane", "pin-cap");
+
+      // Dimensions
+      dimH(g, ox, cx, bot + 26, mathLabel("Z", z.toFixed(1) + " m"));
+      dimH(g, cx, ix, bot + 26, mathLabel("f", f + " mm"));
+      dimV(g, ox - 16, cy, cy - oh, "H", -1);
+      if (!clipped) dimV(g, ix + 16, cy, cy + ih, "h", 1);
 
       const imgMM = (f * h) / z;
-      readout.innerHTML =
-        `Image height <b>h = f·H / Z = ${f} mm × ${h.toFixed(1)} m / ${z.toFixed(1)} m = ${imgMM.toFixed(1)} mm</b> (upside down)`;
+      eq.innerHTML =
+        `<i>h</i> = <i>f</i>&#8202;<i>H</i> / <i>Z</i> = ${f} mm × ${h.toFixed(1)} m / ${z.toFixed(1)} m`;
+      val.textContent = imgMM.toFixed(1) + " mm";
+      note.textContent = clipped ? "inverted, larger than the image plane" : "inverted";
     }
 
     $(root, "[data-action=double]").addEventListener("click", () => {
-      Z.input.value = Math.min(Number(Z.input.max), Z.value() * 2);
-      H.input.value = Math.min(Number(H.input.max), H.value() * 2);
+      // Scale both by the same factor so the image stays exactly the same.
+      const k = Math.min(2, Number(Z.input.max) / Z.value(), Number(H.input.max) / H.value());
+      Z.input.value = Z.value() * k;
+      H.input.value = H.value() * k;
       Z.init(); H.init();
     });
 

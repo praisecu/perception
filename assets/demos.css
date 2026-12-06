@@ -629,3 +629,86 @@ html[data-theme="dark"] .versus__facts b {
 }
 .sim__label { fill: currentColor; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 700; text-anchor: middle; opacity: 0.75; }
 
+
+/* Pinhole figure (Chapter 2) */
+.sim--pinhole { padding: 1.25rem 1.25rem 1rem; }
+.sim--pinhole .sim__svg { background: rgba(207, 185, 125, 0.06); border-radius: 12px; }
+.pin-body { fill: currentColor; fill-opacity: 0.035; stroke: currentColor; stroke-opacity: 0.18; stroke-width: 1; }
+.pin-axis { stroke: currentColor; stroke-opacity: 0.28; stroke-width: 1; stroke-dasharray: 2 5; }
+.pin-tri { stroke: none; }
+.pin-tri--obj { fill: #2f8f5b; fill-opacity: 0.10; }
+.pin-tri--img { fill: #cfb97d; fill-opacity: 0.22; }
+.pin-ray { stroke: #b89b4a; stroke-width: 1.4; }
+.pin-wall { stroke: currentColor; stroke-opacity: 0.8; stroke-width: 5; stroke-linecap: round; }
+.pin-plane { stroke: #b89b4a; stroke-width: 3; stroke-linecap: round; }
+.pin-hole { fill: #b89b4a; }
+.pin-obj { stroke: #2f8f5b; stroke-width: 4; stroke-linecap: round; }
+.pin-obj-head { fill: #2f8f5b; }
+.pin-img { stroke: #b89b4a; stroke-width: 4; stroke-linecap: round; }
+.pin-img-head { fill: #b89b4a; }
+.pin-dim { stroke: currentColor; stroke-opacity: 0.45; stroke-width: 1; }
+.pin-dim-head { fill: currentColor; fill-opacity: 0.45; }
+.pin-cap { fill: currentColor; fill-opacity: 0.6; font: 700 11px 'Nunito Sans', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.pin-math { fill: currentColor; fill-opacity: 0.85; font: 15px 'Cambria Math', Cambria, 'Times New Roman', serif; }
+
+.pin-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  margin: 1.1rem 0.25rem 0;
+}
+.pin-controls label {
+  display: grid;
+  grid-template-columns: 10rem 1fr 4.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.pin-controls label span { opacity: 0.8; }
+.pin-controls i, .pin-readout i { font-family: 'Cambria Math', Cambria, 'Times New Roman', serif; font-size: 1.08em; }
+.pin-controls input[type="range"] { width: 100%; accent-color: #b89b4a; }
+.pin-controls output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pin-btn {
+  justify-self: end;
+  margin-top: 0.2rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(184, 155, 74, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.pin-btn:hover { background: rgba(207, 185, 125, 0.18); border-color: #b89b4a; }
+.pin-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(207, 185, 125, 0.32);
+  font-size: 0.92rem;
+}
+.pin-readout__k {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.pin-readout__eq { font-variant-numeric: tabular-nums; }
+.pin-readout__v { text-align: right; white-space: nowrap; }
+.pin-readout__v b { display: block; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pin-readout__v small { opacity: 0.65; }
+@media (max-width: 600px) {
+  .pin-controls label { grid-template-columns: 1fr 4rem; }
+  .pin-controls label span { grid-column: 1 / -1; }
+  .pin-btn { justify-self: stretch; }
+  .pin-readout { flex-direction: column; align-items: flex-start; }
+  .pin-readout__v { text-align: left; }
+}

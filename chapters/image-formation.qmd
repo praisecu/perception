@@ -58,15 +58,18 @@ $$
 This is **perspective projection**, and the division by $Z$ is its most important feature. Distant objects appear smaller, parallel lines meet at vanishing points, and, crucially, depth is lost.
 
 ```{=html}
-<div class="sim" id="pinhole-sim">
-  <svg class="sim__svg" viewBox="0 0 720 300" role="img" aria-label="A pinhole camera: an object on the left, rays through a pinhole, and an inverted image on the right"></svg>
-  <div class="sim__controls">
-    <label>Object distance Z <input type="range" name="Z" min="2" max="11" step="0.1" value="6"><output></output></label>
-    <label>Object height H <input type="range" name="H" min="0.5" max="4.5" step="0.1" value="1.8"><output></output></label>
-    <label>Focal length f <input type="range" name="f" min="15" max="110" step="1" value="60"><output></output></label>
-    <button type="button" class="btn btn-gold-outline btn-sm" data-action="double">Double size and distance</button>
+<div class="sim sim--pinhole" id="pinhole-sim">
+  <svg class="sim__svg" viewBox="0 0 720 330" role="img" aria-label="A pinhole camera: an object on the left, rays through a pinhole, and an inverted image on the right"></svg>
+  <div class="pin-controls">
+    <label><span>Object distance <i>Z</i></span><input type="range" name="Z" min="2" max="12" step="0.1" value="6"><output></output></label>
+    <label><span>Object height <i>H</i></span><input type="range" name="H" min="0.5" max="4.5" step="0.1" value="1.8"><output></output></label>
+    <label><span>Focal length <i>f</i></span><input type="range" name="f" min="15" max="110" step="1" value="60"><output></output></label>
+    <button type="button" class="pin-btn" data-action="double">Double size and distance</button>
   </div>
-  <p class="sim__readout"></p>
+  <div class="pin-readout">
+    <div><span class="pin-readout__k">Image height</span><span class="pin-readout__eq"></span></div>
+    <div class="pin-readout__v"><b></b><small></small></div>
+  </div>
 </div>
 ```
 
