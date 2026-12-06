@@ -14,12 +14,21 @@ Every perception system starts with a measurement. For most robots that measurem
 This chapter follows light on that journey, from the scene, through the camera, to the numbers in memory. Most sections have a figure you can play with.
 
 ::: {.callout-note appearance="simple"}
-**In this chapter.** The pinhole camera and perspective projection · focal length and field of view · lenses, aperture and depth of field · exposure, noise and dynamic range · how sensors record color · shutters and lens artifacts · the image as data.
+**In this chapter.** A robot's senses · the pinhole camera and perspective projection · focal length and field of view · lenses, aperture and depth of field · exposure, noise and dynamic range · how sensors record color · shutters and lens artifacts · the image as data.
 :::
+
+## A robot's senses
+
+Cameras are only one of a robot's senses. Like people, robots sense in two directions:
+
+- **Outward (exteroception).** Cameras, microphones, lidar, radar, ultrasonic rangefinders and touch or pressure sensors measure the world around the robot.
+- **Inward (proprioception).** Joint encoders report where each limb is, and an inertial measurement unit (IMU) reports how the body is rotating and accelerating. Our own versions are the sensors in muscles and tendons and the balance organs of the inner ear. Close your eyes and you still know where your hand is.
+
+No single sensor is enough. Each fails in its own way, so robots combine several. Lidar gives precise 3D points but can pass straight through clear glass, which an ultrasonic sensor detects easily. A camera sees glass poorly too, but reads signs and colors that neither can. Vision and inertial sensing are a classic pair: walking on uneven ground with your eyes closed is hard, because you lose one of the two. Combining sensors, called **sensor fusion**, gives a robot redundancy and a better estimate than any one sensor alone.
 
 ## Cameras as artificial eyes
 
-Eyes appeared in the animal kingdom more than 500 million years ago, and nature has since tried many designs: simple light-sensitive patches, pinhole eyes, compound eyes and lens eyes like our own. Cameras follow the same physics. A camera gathers light, focuses it, and converts it into a signal.
+Eyes appeared in the animal kingdom more than 500 million years ago, and nature has since tried many designs: simple light-sensitive patches, pinhole eyes, compound eyes and lens eyes like our own. Small animals with few neurons, such as insects, tend to have compound eyes that see a wide field at low resolution and are excellent at detecting motion. Even the shape of the pupil follows the animal's way of life: ambush predators such as cats and many snakes tend to have vertical slit pupils, while grazing prey such as goats and horses have horizontal ones that give a wide, panoramic view of the ground and the horizon (Banks and colleagues, *Science Advances*, 2015). Cameras follow the same physics. A camera gathers light, focuses it, and converts it into a signal.
 
 Cameras have become the most common robot sensor for good reasons:
 
@@ -90,6 +99,8 @@ A short focal length gives a wide view with small-looking objects. A long focal 
 
 Robots choose focal length by task. A drone avoiding obstacles wants a wide view to see threats from the side; a camera reading distant signs wants a narrow one.
 
+Focal length and distance also change how a subject looks. Fill the frame with a face using a wide lens from close up, and the nose looks too large and the ears too small, because the nose is proportionally much nearer than the ears. Step back and zoom in to frame the same face, and its proportions look natural while the background appears closer and larger. This is why portrait photographers stand back with a longer lens.
+
 ## Why cameras need lenses
 
 A real pinhole faces a hard trade-off. A tiny hole gives a sharp image but lets in very little light. A larger hole lets in more light, but each scene point now spreads over a disc on the sensor, and the image blurs. (Make the hole too small and diffraction blurs the image again.)
@@ -122,7 +133,9 @@ $$
 
 where $D$ is the aperture diameter. Larger f-numbers mean smaller openings: f/1.4 is wide open, f/22 is a pinhole-like squint. Each full stop ($1.4, 2, 2.8, 4, 5.6, \dots$) halves the light.
 
-The aperture also controls **depth of field**, the range of distances that look acceptably sharp. A wide aperture gives a shallow depth of field and soft, blurred backgrounds (photographers call this *bokeh*). A narrow aperture keeps nearly everything sharp.
+The aperture also controls **depth of field**, the range of distances that look acceptably sharp. A wide aperture gives a shallow depth of field and soft, blurred backgrounds (photographers call this *bokeh*). A narrow aperture keeps nearly everything sharp. Out-of-focus points of light take the shape of the aperture itself, which is why bokeh highlights often look like hexagons or octagons: the aperture is formed by a few straight blades.
+
+Sensor size matters too. For the same framing, a small sensor needs a shorter focal length, and its depth of field is much deeper. This is why a phone cannot blur a background the way a large camera does through optics alone. Its "portrait mode" instead finds the person in software and blurs everything else artificially, which is why stray hair is sometimes blurred by mistake.
 
 The scene below was rendered in Blender with a physically based 50 mm camera. Three drones stand 0.6 m, 1.5 m and 4 m away. Choose where to focus, then open and close the aperture.
 
@@ -168,7 +181,7 @@ Robots face these trade-offs constantly. A fast-flying drone needs short shutter
 
 ### Dynamic range
 
-A sensor can only record brightness within a limited range. Anything brighter than its maximum saturates to pure white; anything darker than its noise floor is lost in black. The ratio between the brightest and darkest values it can record is its **dynamic range**. Scenes such as a tunnel exit on a sunny day exceed the range of most cameras. **High dynamic range (HDR)** imaging captures several exposures and merges them, and some sensors do this within a single frame.
+A sensor can only record brightness within a limited range. Anything brighter than its maximum saturates to pure white; anything darker than its noise floor is lost in black. The ratio between the brightest and darkest values it can record is its **dynamic range**. Our eyes have the same limit: look at the sun and the bird flying beside it disappears. Scenes such as a tunnel exit on a sunny day exceed the range of most cameras. **High dynamic range (HDR)** imaging captures several exposures, from dark to bright, and merges them. The shots must line up, so a photographer uses a tripod and a robot must align the frames first. Most phones now do this automatically for every photo, and some sensors do it within a single frame.
 
 ## From light to numbers: the sensor
 
@@ -179,13 +192,17 @@ A digital camera sensor is a grid of millions of light-sensitive sites called **
 3. **Color filtering.** A filter over each photosite lets through only red, green or blue light.
 4. **Amplification.** The signal is amplified according to the ISO setting.
 5. **Digitization.** An analog-to-digital converter turns the signal into a number, typically 10 to 14 bits.
-6. **Processing.** The camera's image signal processor (ISP) fills in missing colors, reduces noise, corrects white balance and compresses the result. Every manufacturer does this differently.
+6. **Processing.** The camera's image signal processor (ISP) fills in missing colors, reduces noise, corrects white balance and compresses the result. Every manufacturer does this differently, which is why two phones with the same sensor can produce different-looking photos.
+
+The unprocessed output is called a **raw** image. It keeps every bit the converter produced, typically 10 to 14 bits per photosite, and looks flat and noisy. A JPEG keeps only 8 bits per channel and compresses away detail, so information is lost for good. Photographers shoot raw to keep that information for editing; robots usually take the processed 8-bit image for speed, and occasionally the raw data when every bit of dynamic range matters.
+
+**Bigger sensors are less noisy.** A larger sensor has larger photosites, and a larger photosite collects more photons in the same exposure, so its signal stands further above the noise. This is why a large camera sensor beats a phone sensor in dim light, and why a phone leans so heavily on processing. Sensors also warm up during long exposures, and heat adds noise of its own: in long night time-lapses, bright "hot pixels" can appear frame after frame.
 
 Even with no light at all, a sensor reports small random values. Photons also arrive randomly, so even a perfectly uniform scene produces a slightly grainy image. This **shot noise** grows with the square root of the signal, which is why dim images look noisier.
 
 ### How sensors see color
 
-Each photosite measures only one color. The most common arrangement, the **Bayer pattern**, repeats a 2 × 2 tile of one red, two green and one blue filter. Green gets twice as many sites because human vision is most sensitive to green light, which carries most of the detail we perceive.
+Each photosite measures only one color. The most common arrangement, the **Bayer pattern**, repeats a 2 × 2 tile of one red, two green and one blue filter. Green gets twice as many sites because human vision is most sensitive to green light, which sits in the middle of the visible spectrum and carries most of the detail we perceive. Square sites in a grid are not the only possible design, and manufacturers have tried others, but they pack efficiently and are the easiest to make.
 
 The camera reconstructs a full-color image by estimating the two missing colors at each pixel from its neighbors, a step called **demosaicing**. Explore a small patch of the render below.
 

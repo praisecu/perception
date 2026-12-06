@@ -12,6 +12,8 @@ Philosophers have debated the word for centuries. For engineers, a working defin
 **Perception** is the organization, identification and interpretation of sensory information in order to represent and understand the environment.
 :::
 
+Put more simply, perception is **sensing plus understanding**. A camera senses: it measures light. Perception starts there and runs all the way to an interpretation the robot can use. Seeing a scene is not the same as knowing what is in it.
+
 Three parts of this definition matter for robots:
 
 - **Sensory information.** The raw input is a measurement, not a description. A camera records how much light reached each pixel. It does not record that there is a chair in the room.
@@ -19,6 +21,8 @@ Three parts of this definition matter for robots:
 - **Understanding for a purpose.** A robot does not perceive for its own sake. It perceives so that it can decide and act.
 
 That last point separates *robot perception* from the wider field of *computer vision*. Computer vision asks what an image contains. Robot perception asks what the robot needs to know, right now, to do its job safely. The two share most of their tools, and this book draws on both.
+
+You already use perception systems every day. A phone app that scans a crooked page and makes it look flat, a face that unlocks a phone, a shopping app that shows how a table would fit in your room, ball tracking that decides whether a shot was in or out, a coaching app that checks your posture, software that flags a spot on a scan for a doctor to look at again, and the cameras and lidar on a self-driving car all solve parts of the same problem. Many of them reappear in later chapters.
 
 ::: {#fig-loop}
 ```{=html}
@@ -117,7 +121,7 @@ There is an object in the picture below. Can you find it? Then press **Play moti
 ```
 **The same thing never looks the same twice.** Lighting, viewpoint, occlusion, motion blur, sensor noise, reflections and weather all change the measurement while the underlying object stays the same. A useful perception system must be invariant to the changes that do not matter and sensitive to the ones that do.
 
-**There is too much data and too little time.** Cameras produce millions of measurements per frame, many times per second. Biological vision copes by being highly selective: the eye samples finely only at the center of gaze, and the brain processes only a small fraction of what reaches the retina in detail. Robots face the same constraint, sharpened by limits on power, weight and onboard computation.
+**There is too much data and too little time.** Cameras produce millions of measurements per frame, many times per second. A typical color pixel holds three 8-bit numbers, one each for red, green and blue, so 24 bits. Even a modest 640 × 480 camera produces about 7.4 million bits per frame, and a full-HD camera at 30 frames per second about 1.5 billion bits per second. Biological vision copes by being highly selective: the eye samples finely only at the center of gaze, and the brain processes only a small fraction of what reaches the retina in detail. Robots face the same constraint, sharpened by limits on power, weight and onboard computation.
 
 **Mistakes have consequences.** An error in a photo-tagging application is an inconvenience. An error in a robot's perception can mean a collision. Robot perception must work in real time, report how confident it is, and fail safely.
 
@@ -174,7 +178,8 @@ Robots can borrow the insect's trick. In GapFlyt, a small quadrotor finds a gap 
 The insect's strategy carries two ideas that run through this book:
 
 - **Perception can be active.** A robot can choose how to move, where to look and what to sense in order to make perception easier. This idea, formalized as *active vision* and *active perception* in the late 1980s, turns some hard problems into much simpler ones.
-- **Perception can be minimal.** A robot rarely needs a complete model of the world. It needs the information that matters for its task. Designing perception around the task, rather than around a general-purpose reconstruction, is what makes small, low-power robots possible.
+- **Perception can be minimal.** A robot rarely needs a complete model of the world. It needs the information that matters for its task. Designing perception around the task, rather than around a general-purpose reconstruction, is what makes small, low-power robots possible. Some sensors need only about 2 bits per pixel instead of 24, and in the author's lab a neural network that finds gaps for a small drone to fly through is about 200 KB, smaller than a single photo on a phone.
+- **Perception can be designed into the sensor.** If a robot cannot move to see better, it can change its eye instead. A thin piece of glass of uneven thickness in front of a lens blurs each part of the scene by an amount that depends on its distance, so a single image carries depth. Later chapters return to this idea.
 
 
 ```{=html}
